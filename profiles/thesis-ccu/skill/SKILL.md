@@ -218,6 +218,23 @@ Markdown 標題對應層級：
 
 > CCU 的圖標題顯示為「圖N. 標題」（編號後句點 + 空白）；NCU 則為「圖 N 標題」（空白分隔）。已由模板的 `\captionsetup[figure]{labelsep=period}` 設定，無須手動處理。
 
+### 圖／表說明中的引用（重要）
+
+**raw LaTeX 的 `\caption{}` 裡不可用 Markdown 的 `[@key]` 引用語法**。Pandoc 不會處理 raw LaTeX 區塊內的內容，`[@key]` 會原封不動印進 PDF，且該筆文獻不會進參考文獻清單。
+
+raw LaTeX 圖／表說明中要引用時，直接寫 biblatex 原生指令 `\autocite{key}`（IEEE 樣式會印成 `[N]`）：
+
+```latex
+% ✗ 錯：[@key] 在 raw LaTeX caption 內不會被轉換，會印出字面文字
+\caption{某圖說明（取自 Chen 等人[@chen2024]）}
+
+% ✓ 對：用 \autocite{}，並加不含引用的 [短標題] 給圖目錄
+\caption[某圖說明]{某圖說明（取自 Chen 等人\autocite{chen2024}）}
+```
+
+- 第二個 `\caption[短標題]{完整標題}` 的選用短標題很重要：`\caption` 內容會寫進圖目錄（`\listoffigures`），引用指令屬 fragile command，丟進圖目錄易出狀況，且圖目錄也不該出現引用編號。把不含引用的短標題放 `[ ]` 即可避開。
+- 反之，**Pandoc 圖片語法 `![說明 [@key]](img)` 的說明文字裡 `[@key]` 可正常運作**（那是 Markdown，不是 raw LaTeX）；但該語法無法精確控制圖片高度，需要 `height`／`keepaspectratio` 時仍須用 raw LaTeX 並改用 `\autocite{}`。
+
 ---
 
 ## 五、表格標記
